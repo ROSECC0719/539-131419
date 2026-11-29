@@ -374,8 +374,29 @@
 #paperPanel .paper thead th:nth-child(7),#paperPanel .paper thead th:nth-child(8),#paperPanel .paper thead th:nth-child(9) {border-left-width:1px!important;border-right-width:1px!important;}
 @media(max-width:800px){#paperPanel .paper tbody td.paperHistoryStart{border-left:4px solid #8b9cb6!important;}}
 </style>
+
+<style id="paperBoundaryV62771">
+/* Stable semantic boundaries: never use nth-child on rows with rowspan cells. */
+#paperPanel .paper tbody td.paperStackCell,
+#paperPanel .paper tbody td.paperMapTopCell,
+#paperPanel .paper tbody td.paperHistoryStart,
+#paperPanel .paper thead th {
+  border-left:1px solid #b7c0cc!important;
+  border-right:1px solid #b7c0cc!important;
+}
+/* Draw the group dividers inside the cells, independently of collapsed borders. */
+#paperPanel .paper tbody td.paperHistoryStart,
+#paperPanel .paper tbody td.paperStackCell + td.paperMapTopCell,
+#paperPanel .paper thead tr:first-child th.paperStackHead,
+#paperPanel .paper thead tr:first-child th.paperStackHead + th,
+#paperPanel .paper thead tr:nth-child(2) th:first-child,
+#paperPanel .paper thead tr:nth-child(2) th:nth-child(4) {
+  box-shadow:inset 4px 0 0 #8b9cb6!important;
+}
+/* Preserve research-result yellow/blue inner highlights and column widths. */
+</style>
 </head><body><div class="app">
-<header class="hero"><div class="heroRow"><div class="heroTitle"><h1>539 收藏分析 Pro Ultimate</h1><p>逐號對照、下期自動圈選、收藏追蹤、紙本模式與雲端同步。</p></div><div class="roseBrand" aria-label="ROSE 539 COLLECTION"><div class="roseMark">R</div><div><div class="roseName">ROSE</div><div class="roseSub">539 COLLECTION</div></div></div><div class="heroBadges"><div class="badge"><span id="cloudDot" class="dot"></span><span id="cloudText">尚未登入</span></div><div class="badge">V6.27.70</div></div></div></header>
+<header class="hero"><div class="heroRow"><div class="heroTitle"><h1>539 收藏分析 Pro Ultimate</h1><p>逐號對照、下期自動圈選、收藏追蹤、紙本模式與雲端同步。</p></div><div class="roseBrand" aria-label="ROSE 539 COLLECTION"><div class="roseMark">R</div><div><div class="roseName">ROSE</div><div class="roseSub">539 COLLECTION</div></div></div><div class="heroBadges"><div class="badge"><span id="cloudDot" class="dot"></span><span id="cloudText">尚未登入</span></div><div class="badge">V6.27.71</div></div></div></header>
 <div id="authGate" class="authBox card">
 <h2>☁️ 登入雲端系統</h2><p class="muted">手機與電腦使用同一個電子郵件帳號登入，就會同步同一份資料。</p>
 <div class="authTabs"><button class="btn dark" id="showLogin">登入</button><button class="btn soft" id="showRegister">建立帳號</button></div>
