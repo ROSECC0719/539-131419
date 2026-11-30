@@ -1,2 +1,1 @@
-V6.27.72 紙本隔線統一修正版
-以 V6.27.71 為底版，僅新增紙本表格隔線 CSS。歷史 TOP3 與原有對照分區左側粗線，其餘細線。未修改資料庫、公式與字級。
+V6.27.73: Rebuilt paper-mode table grid and two semantic dividers. Other data, models, and functionality preserved from V6.27.72.
