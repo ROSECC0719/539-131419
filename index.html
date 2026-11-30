@@ -395,6 +395,26 @@
 }
 /* Preserve research-result yellow/blue inner highlights and column widths. */
 </style>
+<style id="paperBoundaryV62772">
+/* Two semantic group boundaries only; no positional nth-child rules. */
+#paperPanel .paper {border-collapse:separate!important;border-spacing:0!important;}
+#paperPanel .paper th,#paperPanel .paper td {border:0!important;border-right:1px solid #c4ccd7!important;border-bottom:1px solid #c4ccd7!important;box-shadow:none!important;}
+#paperPanel .paper thead tr:first-child th {border-top:1px solid #c4ccd7!important;}
+#paperPanel .paper thead th:first-child {border-left:1px solid #c4ccd7!important;}
+#paperPanel .paper tbody tr td:first-child {border-left:1px solid #c4ccd7!important;}
+/* Left edge of historical TOP1, and left edge of original TOP1. */
+#paperPanel .paper thead tr:first-child th.paperStackHead,
+#paperPanel .paper thead tr:first-child th.paperStackHead + th,
+#paperPanel .paper thead tr:nth-child(2) th:first-child,
+#paperPanel .paper thead tr:nth-child(2) th:nth-child(4),
+#paperPanel .paper tbody td.paperHistoryStart,
+#paperPanel .paper tbody td.paperOriginalStart,
+#paperPanel .paper tbody td.paperStackCell + td.paperMapTopCell {border-left:4px solid #8295b2!important;}
+/* No thick strokes between TOP1, TOP2, TOP3 or inside number cards. */
+#paperPanel .paper tbody td.paperStackCell,#paperPanel .paper tbody td.paperMapTopCell {border-right:1px solid #c4ccd7!important;}
+#paperPanel .paper tbody td.paperStackCell.paperHistoryStart {border-left:4px solid #8295b2!important;}
+#paperPanel .paper tbody td.paperMapTopCell.paperOriginalStart {border-left:4px solid #8295b2!important;}
+</style>
 </head><body><div class="app">
 <header class="hero"><div class="heroRow"><div class="heroTitle"><h1>539 收藏分析 Pro Ultimate</h1><p>逐號對照、下期自動圈選、收藏追蹤、紙本模式與雲端同步。</p></div><div class="roseBrand" aria-label="ROSE 539 COLLECTION"><div class="roseMark">R</div><div><div class="roseName">ROSE</div><div class="roseSub">539 COLLECTION</div></div></div><div class="heroBadges"><div class="badge"><span id="cloudDot" class="dot"></span><span id="cloudText">尚未登入</span></div><div class="badge">V6.27.71</div></div></div></header>
 <div id="authGate" class="authBox card">
