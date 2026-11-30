@@ -1,1 +1,1 @@
-V6.27.73: Rebuilt paper-mode table grid and two semantic dividers. Other data, models, and functionality preserved from V6.27.72.
+V6.27.74 - 紙本模式兩條連續分區粗線。沿用 V6.27.73，未修改資料庫與預測邏輯。
