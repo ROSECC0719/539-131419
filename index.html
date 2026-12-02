@@ -2335,4 +2335,12 @@ $('#logoutBtn').onclick=()=>auth.signOut();if($('#syncArchiveBtn'))$('#syncArchi
 #paperPanel .paper tbody tr.paperDayEnd td{border-bottom:1px solid #cbd5e1!important}
 @media(max-width:800px){#paperPanel .paper{min-width:1480px!important}#paperPanel .paper tbody tr[data-paper-row]{height:146px!important}}
 </style>
+<style id="paperCollectionNoScrollV62776">
+/* 收藏版完整展開：禁止收藏欄自身捲動，表格高度由內容自然撐開。 */
+#paperPanel .paper .ruleCell{height:auto!important;max-height:none!important;overflow:visible!important;vertical-align:top!important;}
+#paperPanel .paper .paperRuleViewport{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;scrollbar-width:none!important;}
+#paperPanel .paper tbody tr[data-paper-row],
+#paperPanel .paper tbody tr[data-paper-row]>td:not([rowspan]){height:auto!important;min-height:0!important;max-height:none!important;}
+@media(max-width:800px){#paperPanel .paper tbody tr[data-paper-row],#paperPanel .paper tbody tr[data-paper-row]>td:not([rowspan]){height:auto!important;min-height:0!important;max-height:none!important;}}
+</style>
 </body></html>
