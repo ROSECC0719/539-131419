@@ -1,13 +1,10 @@
-539 Pro Ultimate V6.27.79 - 封存與不出風險修訂版
+539 Pro Ultimate V6.27.80
 
-本版以使用者提供的 V6.27.78 為基礎，保留既有紙本與收藏版樣式。
+Based on V6.27.79. Paper mode adjustments:
+- Historical TOP3 remains in its own three columns.
+- Premium numbers now display below the corresponding original next-draw comparison column.
+- A solid divider separates original comparison from the collection column.
+- Collection cells use a uniform background across dates; no nested collection scrolling.
+- Visible header version, HTML title and service-worker cache query are updated to V6.27.80.
 
-變更：
-1. AI 週牌快照新增 Firebase 雲端鏡像及登入時合併核對；資料更新時嘗試封存當時的最新預測。原始快照不會用新模型重算覆蓋。未實際產生的過去日期不能事後冒充當日預測。
-2. AI 不出候選加入逐號歷史樣本門檻與平滑風險篩選，最多10碼，證據不足時可少於10碼；回測列出每期候選數。注意：候選數改變時不能直接拿固定10碼隨機基準當作改進證據，尚需實際樣本外驗證。
-3. GPT 原生封存清單不顯示星期日等非一般開獎日項目；不刪除本機原始資料，以免資料遺失。完整性檢查明確標示未完成雲端逐筆核對，不能自動補造缺失的歷史預測。
-
-注意：
-- 跨裝置同步依賴原有 Firebase 登入、網路與安全規則；未連線或權限不足時不保證成功。請在兩台裝置上確認快照數及雲端狀態。
-- 本版已通過 JavaScript 語法檢查，但未在使用者 Firebase 環境中進行端到端測試，也沒有證據證明中獎率改善。539 為隨機開獎，模型不能保證命中或獲利。
-- 更新前請先備份原有資料及 ZIP。
+Preserves existing history, rules, Firebase settings, and other analysis logic. Backup data before deployment. The new layout has not been verified in a live signed-in browser.
