@@ -378,8 +378,21 @@
 #paperPanel .paper tbody td.paperStackCell .paperStackPremium {width:100%;}
 @media(max-width:800px){#paperPanel .paper{table-layout:fixed!important;}}
 </style>
+
+<style id="paperLayoutV62778">
+/* No nested collection scrolling; let the table grow vertically as a single document. */
+#paperPanel .paper .paperRuleViewport,#paperPanel .paper .ruleCell{overflow:visible!important;overflow-y:visible!important;max-height:none!important;height:auto!important;}
+#paperPanel .paper tbody tr[data-paper-row]{height:var(--paper-equal-row,155px)!important;}
+#paperPanel .paper tbody tr[data-paper-row]>td:not([rowspan]){height:var(--paper-equal-row,155px)!important;box-sizing:border-box!important;}
+#paperPanel .paper tbody td.ruleCell{vertical-align:top!important;}
+#paperPanel .paper tbody .paperRuleBlock{overflow-wrap:anywhere;}
+#paperPanel .paper tbody .paperRuleBlock .mini{font-size:12px!important;}
+/* A day boundary is a single visible rule; within a day use subtle dividers. */
+#paperPanel .paper tbody tr.paperDayStart>td{border-top:3px solid #7186a5!important;}
+#paperPanel .paper tbody tr:not(.paperDayStart)>td{border-top-width:1px!important;}
+</style>
 </head><body><div class="app">
-<header class="hero"><div class="heroRow"><div class="heroTitle"><h1>539 收藏分析 Pro Ultimate</h1><p>逐號對照、下期自動圈選、收藏追蹤、紙本模式與雲端同步。</p></div><div class="roseBrand" aria-label="ROSE 539 COLLECTION"><div class="roseMark">R</div><div><div class="roseName">ROSE</div><div class="roseSub">539 COLLECTION</div></div></div><div class="heroBadges"><div class="badge"><span id="cloudDot" class="dot"></span><span id="cloudText">尚未登入</span></div><div class="badge">V6.27.75</div></div></div></header>
+<header class="hero"><div class="heroRow"><div class="heroTitle"><h1>539 收藏分析 Pro Ultimate</h1><p>逐號對照、下期自動圈選、收藏追蹤、紙本模式與雲端同步。</p></div><div class="roseBrand" aria-label="ROSE 539 COLLECTION"><div class="roseMark">R</div><div><div class="roseName">ROSE</div><div class="roseSub">539 COLLECTION</div></div></div><div class="heroBadges"><div class="badge"><span id="cloudDot" class="dot"></span><span id="cloudText">尚未登入</span></div><div class="badge">V6.27.77</div></div></div></header>
 <div id="authGate" class="authBox card">
 <h2>☁️ 登入雲端系統</h2><p class="muted">手機與電腦使用同一個電子郵件帳號登入，就會同步同一份資料。</p>
 <div class="authTabs"><button class="btn dark" id="showLogin">登入</button><button class="btn soft" id="showRegister">建立帳號</button></div>
@@ -1544,13 +1557,29 @@ function paperTopBadge(rule,rankMap){const x=rankMap.get(rule.id);if(!x)return '
 function paperPickHTML(p){if(p.status==='hit')return `<span class="paperRulePick hit">⭕${fmt(p.n)} ${p.dates.map(shortDate).join('、')}</span>`;if(p.status==='miss')return `<span class="paperRulePick miss">${fmt(p.n)} ×</span>`;return `<span class="paperRulePick pending">${fmt(p.n)} …</span>`}
 let paperOrder=localStorage.getItem('paperOrder')||'newest';
 let mapStatsExpanded=true;
-function setPaperOrder(order){paperOrder=order==='oldest'?'oldest':'newest';localStorage.setItem('paperOrder',paperOrder);// Each date has five ball rows. Distribute the rowspan collection's required height evenly.
-const paperGroups=new Map();
-$('#paperBody').querySelectorAll('tr[data-paper-date]').forEach(tr=>{const k=tr.getAttribute('data-paper-date');if(!paperGroups.has(k))paperGroups.set(k,[]);paperGroups.get(k).push(tr)});
-paperGroups.forEach(rs=>{if(rs.length!==5)return;rs.forEach(tr=>tr.style.removeProperty('--paper-balanced-row'));const collection=rs[0].querySelector('.ruleCell .paperRuleViewport');const needed=collection?Math.ceil((collection.scrollHeight+24)/5):0;const ordinary=Math.max(...rs.map(tr=>Math.max(0,...[...tr.cells].filter(td=>td.rowSpan===1).map(td=>{const rect=td.getBoundingClientRect();return Math.max(td.scrollHeight,rect.height)}))));const height=Math.ceil(Math.max(155,needed,ordinary));rs.forEach(tr=>tr.style.setProperty('--paper-balanced-row',height+'px'))});
-const a=$('#paperNewestBtn'),b=$('#paperOldestBtn');if(a&&b){a.className='btn '+(paperOrder==='newest'?'dark':'soft');b.className='btn '+(paperOrder==='oldest'?'dark':'soft')}renderPaper()}
-function balancePaperRows(){const body=$('#paperBody');if(!body)return;body.querySelectorAll('tr[data-paper-date]').forEach(r=>r.style.height='')}
-let paperBalanceTimer=null;function schedulePaperBalance(){cancelAnimationFrame(paperBalanceTimer);paperBalanceTimer=requestAnimationFrame(()=>{balancePaperRows();requestAnimationFrame(balancePaperRows)})}
+function setPaperOrder(order){paperOrder=order==='oldest'?'oldest':'newest';localStorage.setItem('paperOrder',paperOrder);renderPaper()}
+function balancePaperRows(){
+ const body=$('#paperBody');if(!body)return;
+ const groups=new Map();
+ body.querySelectorAll('tr[data-paper-date]').forEach(tr=>{
+  const key=tr.dataset.paperDate;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(tr);
+ });
+ groups.forEach(rows=>{
+  if(rows.length!==5)return;
+  rows.forEach(tr=>tr.style.removeProperty('--paper-equal-row'));
+  const collection=rows[0].querySelector('.ruleCell .paperRuleViewport');
+  const required=collection?Math.ceil((collection.scrollHeight+32)/5):0;
+  const ordinary=Math.max(0,...rows.flatMap(tr=>[...tr.cells].filter(td=>td.rowSpan===1).map(td=>Math.ceil(td.scrollHeight+4))));
+  const rowHeight=Math.ceil(Math.max(155,required,ordinary));
+  rows.forEach(tr=>tr.style.setProperty('--paper-equal-row',rowHeight+'px'));
+  // The spanning collection cell must fit exactly five equally sized rows.
+  const ruleCell=rows[0].querySelector('.ruleCell');
+  if(ruleCell)ruleCell.style.minHeight='0';
+ });
+}
+let paperBalanceTimer=null;function schedulePaperBalance(){cancelAnimationFrame(paperBalanceTimer);paperBalanceTimer=requestAnimationFrame(()=>{balancePaperRows();if(document.fonts?.ready)document.fonts.ready.then(()=>requestAnimationFrame(balancePaperRows))})}
 function paperHistoricPremiumCellHTML(src,rank,nextSet,date){
  const lock=dailyRankLockMemo.get(date)||dailyRankLockLocal(date);
  let hr=null,x=null;
@@ -1561,7 +1590,8 @@ function paperHistoricPremiumCellHTML(src,rank,nextSet,date){
  const premHtml=pn?`${nextSet.has(pn)?`<span class="circle">${fmt(pn)}</span>`:`<span class="plainNum">${fmt(pn)}</span>`}`:'—';
  return `<td class="paperStackCell"><div class="paperStackTop"><span class="paperStackLabel">TOP${rank+1}</span>${histHtml}</div><div class="paperStackPremium"><span class="paperStackLabel">💎 高機</span>${premHtml}</div></td>`
 }
-function renderPaper(){const allH=sortedHistory(),h=allH.slice(-120),rankMap=dynamicRuleRankMap(),baseOffset=Math.max(0,allH.length-h.length);const mapCache=new Map(),top20Cache=new Map();historicNextTop3Data(true);const rows=h.map((d,i)=>{const cutoff=baseOffset+i;if(!mapCache.has(cutoff))mapCache.set(cutoff,mapEvidenceBefore(cutoff));if(!top20Cache.has(cutoff))top20Cache.set(cutoff,mapPairTop20Before(cutoff));const pairRankMap=mapCache.get(cutoff),savedLock=dailyRankLockMemo.get(d.date)||dailyRankLockLocal(d.date),pairTop20=savedLock?.pairRanks?.length?new Map(savedLock.pairRanks.map(x=>[x.key,x])):top20Cache.get(cutoff);const next=h[i+1],nextSet=new Set(next?.nums||[]),rules=matchedRules(d.nums,h,i).filter(r=>{const m=String(r.title||'').match(/^\s*(\d{1,2})\s*開/);return !m||d.nums.includes(Number(m[1]))}),tracks=rules.map(r=>buildTrack(d,i,r,h)),maxPeriod=Math.max(0,...rules.map(r=>r.period)),validDates=h.slice(i+1,i+1+maxPeriod).map(x=>shortDate(x.date)),mismatch=ruleMismatchMarkup(d.nums);const tailBoard=paperTailBoardHTML(cutoff,nextSet);const ruleMarkup=tailBoard+(tracks.length?tracks.map(t=>{const nr=normalizeRule(t.rule);return `<div class="paperRuleBlock ${rankMap.has(t.rule.id)?'paperRuleTop':''}">${paperTopBadge(t.rule,rankMap)}<b>${esc(t.rule.title)}</b> <span class="mini">(${t.rule.period}期)</span><div class="paperRulePicks">${t.pickResults.map(paperPickHTML).join('')}</div>${rulePickPerformanceHTML(t.rule.id,'picks','最常開')}${(nr.carryPicks||[]).length?rulePickPerformanceHTML(t.rule.id,'carryPicks','帶牌'):''}${(nr.defensePicks||[]).length?rulePickPerformanceHTML(t.rule.id,'defensePicks','防牌'):''}<div class="mini">${t.status==='done'?'✓ 已達標':t.status==='expired'?'× 到期未達標':`追蹤中・剩 ${t.remaining} 期`}</div></div>`}).join(''):(mismatch||'—'));return {date:d.date,html:d.nums.map((n,row)=>`<tr data-paper-date="${esc(d.date)}" data-paper-row="${row+1}">${row===0?`<td rowspan="5" class="dateCell">${shortDate(d.date)}</td>`:''}<td class="orderCell">落球第${row+1}顆</td><td class="drawCell">${fmt(n)}</td>${[0,1,2].map(rank=>{const cell=paperHistoricPremiumCellHTML(n,rank,nextSet,d.date);return rank===0?cell.replace('class="paperStackCell"','class="paperStackCell paperHistoryStart"'):cell}).join('')}${(MAP[n]||[]).map((x,idx)=>{const cell=paperMapCellHTML(n,x,nextSet,pairRankMap,pairTop20);return idx===0?cell.replace(/class="([^"]*)"/, 'class="$1 paperOriginalStart"'):cell}).join('')}${row===0?`<td rowspan="5" class="ruleCell"><div class="paperRuleViewport">${ruleMarkup}</div></td><td rowspan="5" class="paperValidCell">${validDates.length?validDates.join('、'):'待後續資料'}</td>`:''}</tr>`).join('')};});const display=paperOrder==='newest'?[...rows].reverse():rows;$('#paperBody').innerHTML=display.map((x,dayIndex)=>x.html.replaceAll(`data-paper-date="${esc(x.date)}"`,`data-paper-date="${esc(x.date)}" class="paperDayTone${dayIndex%4}"`)).join('')||'<tr><td colspan="11">尚無資料</td></tr>';display.forEach((x,dayIndex)=>{const rs=[...$('#paperBody').querySelectorAll(`tr[data-paper-date="${CSS.escape(String(x.date))}"]`)];rs.forEach((r,i)=>{r.classList.add(`paperDayTone${dayIndex%4}`);if(i===0)r.classList.add('paperDayStart');if(i===rs.length-1)r.classList.add('paperDayEnd')});const dc=rs[0]?.querySelector('.dateCell');if(dc&&!dc.querySelector('.paperDayLabel'))dc.insertAdjacentHTML('beforeend',`<span class="paperDayLabel">${dayIndex===0&&paperOrder==='newest'?'最新一期':'同日 5 顆'}</span>`)});const a=$('#paperNewestBtn'),b=$('#paperOldestBtn');if(a&&b){a.className='btn '+(paperOrder==='newest'?'dark':'soft');b.className='btn '+(paperOrder==='oldest'?'dark':'soft')}}
+function renderPaper(){const allH=sortedHistory(),h=allH.slice(-120),rankMap=dynamicRuleRankMap(),baseOffset=Math.max(0,allH.length-h.length);const mapCache=new Map(),top20Cache=new Map();historicNextTop3Data(true);const rows=h.map((d,i)=>{const cutoff=baseOffset+i;if(!mapCache.has(cutoff))mapCache.set(cutoff,mapEvidenceBefore(cutoff));if(!top20Cache.has(cutoff))top20Cache.set(cutoff,mapPairTop20Before(cutoff));const pairRankMap=mapCache.get(cutoff),savedLock=dailyRankLockMemo.get(d.date)||dailyRankLockLocal(d.date),pairTop20=savedLock?.pairRanks?.length?new Map(savedLock.pairRanks.map(x=>[x.key,x])):top20Cache.get(cutoff);const next=h[i+1],nextSet=new Set(next?.nums||[]),rules=matchedRules(d.nums,allH,cutoff),tracks=rules.map(r=>buildTrack(d,i,r,h)),maxPeriod=Math.max(0,...rules.map(r=>r.period)),validDates=h.slice(i+1,i+1+maxPeriod).map(x=>shortDate(x.date)),mismatch=ruleMismatchMarkup(d.nums);const tailBoard=paperTailBoardHTML(cutoff,nextSet);const ruleMarkup=tailBoard+(tracks.length?tracks.map(t=>{const nr=normalizeRule(t.rule);return `<div class="paperRuleBlock ${rankMap.has(t.rule.id)?'paperRuleTop':''}">${paperTopBadge(t.rule,rankMap)}<b>${esc(t.rule.title)}</b> <span class="mini">(${t.rule.period}期)</span><div class="paperRulePicks">${t.pickResults.map(paperPickHTML).join('')}</div>${rulePickPerformanceHTML(t.rule.id,'picks','最常開')}${(nr.carryPicks||[]).length?rulePickPerformanceHTML(t.rule.id,'carryPicks','帶牌'):''}${(nr.defensePicks||[]).length?rulePickPerformanceHTML(t.rule.id,'defensePicks','防牌'):''}<div class="mini">${t.status==='done'?'✓ 已達標':t.status==='expired'?'× 到期未達標':`追蹤中・剩 ${t.remaining} 期`}</div></div>`}).join(''):(mismatch||'—'));return {date:d.date,html:d.nums.map((n,row)=>`<tr data-paper-date="${esc(d.date)}" data-paper-row="${row+1}">${row===0?`<td rowspan="5" class="dateCell">${shortDate(d.date)}</td>`:''}<td class="orderCell">落球第${row+1}顆</td><td class="drawCell">${fmt(n)}</td>${[0,1,2].map(rank=>{const cell=paperHistoricPremiumCellHTML(n,rank,nextSet,d.date);return rank===0?cell.replace('class="paperStackCell"','class="paperStackCell paperHistoryStart"'):cell}).join('')}${(MAP[n]||[]).map((x,idx)=>{const cell=paperMapCellHTML(n,x,nextSet,pairRankMap,pairTop20);return idx===0?cell.replace(/class="([^"]*)"/, 'class="$1 paperOriginalStart"'):cell}).join('')}${row===0?`<td rowspan="5" class="ruleCell"><div class="paperRuleViewport">${ruleMarkup}</div></td><td rowspan="5" class="paperValidCell">${validDates.length?validDates.join('、'):'待後續資料'}</td>`:''}</tr>`).join('')};});const display=paperOrder==='newest'?[...rows].reverse():rows;$('#paperBody').innerHTML=display.map((x,dayIndex)=>x.html.replaceAll(`data-paper-date="${esc(x.date)}"`,`data-paper-date="${esc(x.date)}" class="paperDayTone${dayIndex%4}"`)).join('')||'<tr><td colspan="11">尚無資料</td></tr>';display.forEach((x,dayIndex)=>{const rs=[...$('#paperBody').querySelectorAll(`tr[data-paper-date="${CSS.escape(String(x.date))}"]`)];rs.forEach((r,i)=>{r.classList.add(`paperDayTone${dayIndex%4}`);if(i===0)r.classList.add('paperDayStart');if(i===rs.length-1)r.classList.add('paperDayEnd')});const dc=rs[0]?.querySelector('.dateCell');if(dc&&!dc.querySelector('.paperDayLabel'))dc.insertAdjacentHTML('beforeend',`<span class="paperDayLabel">${dayIndex===0&&paperOrder==='newest'?'最新一期':'同日 5 顆'}</span>`)});const a=$('#paperNewestBtn'),b=$('#paperOldestBtn');if(a&&b){a.className='btn '+(paperOrder==='newest'?'dark':'soft');b.className='btn '+(paperOrder==='oldest'?'dark':'soft')}schedulePaperBalance()}
+window.addEventListener('resize',()=>{if(document.querySelector('#paperPanel.active'))schedulePaperBalance()});
 /* V5.4 old render removed */
 function __oldRenderPaper_DISABLED(){const h=sortedHistory();$('#paperBody').innerHTML=h.map((d,i)=>{const next=h[i+1],nextSet=new Set(next?.nums||[]),rules=matchedRules(d.nums,h,i),tracks=rules.map(r=>buildTrack(d,i,r,h)),maxPeriod=Math.max(0,...rules.map(r=>r.period)),validDates=h.slice(i+1,i+1+maxPeriod).map(x=>shortDate(x.date));const ruleMarkup=tracks.length?tracks.map(t=>`<div class="paperRuleBlock"><b>${esc(t.rule.title)}</b> <span class="mini">(${t.rule.period}期)</span><div class="paperRulePicks">${t.pickResults.map(paperPickHTML).join('')}</div><div class="mini">${t.status==='done'?'✓ 已達標':t.status==='expired'?'× 到期未達標':`追蹤中・剩 ${t.remaining} 期`}</div></div>`).join(''):'—';return d.nums.map((n,row)=>`<tr>${row===0?`<td rowspan="5" class="dateCell">${shortDate(d.date)}</td>`:''}<td class="drawCell">${fmt(n)}</td>${(MAP[n]||[]).map(x=>`<td>${nextSet.has(x)?`<span class="circle">${fmt(x)}</span>`:`<span class="plainNum">${fmt(x)}</span>`}</td>`).join('')}${row===0?`<td rowspan="5" class="ruleCell">${ruleMarkup}</td><td rowspan="5">${validDates.length?validDates.join('、'):'待後續資料'}</td>`:''}</tr>`).join('')}).join('')||'<tr><td colspan="7">尚無資料</td></tr>'}
 function renderTracks(){const t=deriveTracks();$('#trackList').innerHTML=[...t].reverse().map(trackHTML).join('')||'<div class="empty">尚無追蹤。</div>'}
@@ -2342,5 +2372,18 @@ $('#logoutBtn').onclick=()=>auth.signOut();if($('#syncArchiveBtn'))$('#syncArchi
 #paperPanel .paper tbody tr[data-paper-row],
 #paperPanel .paper tbody tr[data-paper-row]>td:not([rowspan]){height:auto!important;min-height:0!important;max-height:none!important;}
 @media(max-width:800px){#paperPanel .paper tbody tr[data-paper-row],#paperPanel .paper tbody tr[data-paper-row]>td:not([rowspan]){height:auto!important;min-height:0!important;max-height:none!important;}}
+</style>
+
+<style id="paperEqualRowsAndDayLinesV62777">
+/* A day's five ball rows share the same measured height, even with fully expanded favorites. */
+#paperPanel .paper tbody tr[data-paper-row]{height:var(--paper-equal-row, 155px)!important;min-height:0!important;max-height:none!important;}
+#paperPanel .paper tbody tr[data-paper-row]>td:not([rowspan]){height:var(--paper-equal-row, 155px)!important;min-height:0!important;max-height:none!important;}
+#paperPanel .paper .paperRuleViewport{height:auto!important;max-height:none!important;overflow:visible!important;}
+#paperPanel .paper .ruleCell{height:auto!important;overflow:visible!important;}
+/* Thick rule on the first row of each date, across every column (including rowspan cells). */
+#paperPanel .paper tbody tr.paperDayStart > td{border-top:4px solid #8193b1!important;}
+#paperPanel .paper tbody tr.paperDayStart:first-child > td{border-top:2px solid #8193b1!important;}
+#paperPanel .paper tbody tr.paperDayEnd > td{border-bottom:1px solid #cbd5e1!important;}
+@media(max-width:800px){#paperPanel .paper tbody tr[data-paper-row],#paperPanel .paper tbody tr[data-paper-row]>td:not([rowspan]){height:var(--paper-equal-row, 155px)!important;}}
 </style>
 </body></html>
