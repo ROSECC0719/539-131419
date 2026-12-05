@@ -1569,6 +1569,19 @@ function balancePaperRows(){
  groups.forEach(rows=>{
   if(rows.length!==5)return;
   rows.forEach(tr=>tr.style.removeProperty('--paper-equal-row'));
+  // Synchronize the three stacked bands across TOP1/TOP2/TOP3 within EACH ball row.
+  // Reset first, measure natural content, then apply a shared band height.
+  const bands=['paperCombinedHist','paperCombinedPremium','paperCombinedOriginal'];
+  rows.forEach(tr=>{
+   const cells=[...tr.querySelectorAll('td.paperCombinedCell')];
+   bands.forEach(cls=>{
+    const els=cells.map(td=>td.querySelector('.'+cls)).filter(Boolean);
+    els.forEach(el=>{el.style.height='auto';el.style.minHeight='0'});
+    const min=cls==='paperCombinedOriginal'?148:cls==='paperCombinedHist'?116:90;
+    const height=Math.max(min,...els.map(el=>Math.ceil(el.scrollHeight)));
+    els.forEach(el=>{el.style.height=height+'px'});
+   });
+  });
   const collection=rows[0].querySelector('.ruleCell .paperRuleViewport');
   const required=collection?Math.ceil((collection.scrollHeight+32)/5):0;
   const ordinary=Math.max(0,...rows.flatMap(tr=>[...tr.cells].filter(td=>td.rowSpan===1).map(td=>Math.ceil(td.scrollHeight+4))));
@@ -2465,5 +2478,9 @@ $('#logoutBtn').onclick=()=>auth.signOut();if($('#syncArchiveBtn'))$('#syncArchi
 #paperPanel .paper td.ruleCell{width:auto!important;min-width:0!important;max-width:none!important;background:#fffdf7!important}
 #paperPanel .paper td.ruleCell .paperRuleViewport{overflow:visible!important;max-height:none!important}
 @media(max-width:800px){#paperPanel .paper{min-width:1000px!important}#paperPanel .paperCombinedLabel{font-size:11px!important}}
+#paperPanel .paperCombinedCell .paperCombinedHist,
+#paperPanel .paperCombinedCell .paperCombinedPremium,
+#paperPanel .paperCombinedCell .paperCombinedOriginal{width:100%;margin:0!important;box-sizing:border-box!important;flex-shrink:0}
+#paperPanel .paperCombinedCell{vertical-align:top!important}
 </style>
 </body></html>
