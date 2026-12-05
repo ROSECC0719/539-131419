@@ -1,10 +1,9 @@
-539 Pro Ultimate V6.27.80
+539 Pro Ultimate V6.27.81
 
-Based on V6.27.79. Paper mode adjustments:
-- Historical TOP3 remains in its own three columns.
-- Premium numbers now display below the corresponding original next-draw comparison column.
-- A solid divider separates original comparison from the collection column.
-- Collection cells use a uniform background across dates; no nested collection scrolling.
-- Visible header version, HTML title and service-worker cache query are updated to V6.27.80.
+Paper layout preview based on V6.27.80.
+- Combine history TOP3, premium numbers, and original next-draw comparison vertically within the same TOP1/TOP2/TOP3 column, in that order.
+- Remove the redundant separate three-column history section, allocate additional width to collection.
+- Keep visible day separators, collection divider, full collection content without nested scrolling.
+- Preserve existing analysis and storage logic.
 
-Preserves existing history, rules, Firebase settings, and other analysis logic. Backup data before deployment. The new layout has not been verified in a live signed-in browser.
+Backup your existing data before deploying. Static JavaScript syntax and ZIP integrity checked; actual browser layout and signed-in data not yet verified.
