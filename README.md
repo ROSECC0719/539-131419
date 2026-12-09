@@ -1,9 +1,10 @@
-539 Pro Ultimate V6.27.87｜版本標示與同日分析一致性修正
+539 Pro Ultimate V6.27.88 — draw conflict guard and paper rendering optimization
 
-- 修正 HTML title、右上角版本徽章及 service worker 註冊參數仍顯示 6.27.84 的問題。
-- 同日同帳號同五碼的試算先保留在該裝置本機，重算時優先恢復快照，避免資料載入範圍改變而悄悄換榜。
-- 尚未封存的試算改用依日期截止的歷史計算，不再直接使用全歷史候選排名。
-- 本機試算不等於雲端同步成功；跨裝置仍需 Firebase 正常運作並成功正式儲存。
-- 不清除既有 localStorage、IndexedDB 或雲端資料。
+Based on V6.27.87.
+- Prevent ordinary save from overwriting an existing date with different five numbers.
+- When cloud and local histories disagree, retain cloud draw and store a conflict backup locally under 539_conflict_backup_<uid>_<date>; alert in sync status.
+- Paper view loads latest 30 draws first for speed; button expands to 120. No horizontal scrolling behavior intentionally added.
+- Analysis historical cutoff excludes the target draw date.
+- Version display and service-worker update URL updated.
 
-注意：未在使用者 Firebase 專案實測；Firestore 權限或伺服器錯誤仍可能需要另行排查。
+LIMITATIONS: Firebase cloud permissions, network, actual historical correctness and cross-device consistency have not been tested in the user's account. Local backup is not a substitute for exporting data. Do not clear browser data before exporting.
