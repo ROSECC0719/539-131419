@@ -1,3 +1,1 @@
-539 Pro Ultimate V6.27.90
-新增總覽 GPT 原生當日三組封存顯示；只讀取當日既有封存，不重新計算、不覆蓋。
-注意：未完成真實手機、電腦與 Firebase 登入整合測試；需要使用者實際環境與授權。
+V6.27.91: GPT screen safe-load, visible errors, no archive overwrite. Browser/Firebase real-device tests not completed.
