@@ -1,10 +1,3 @@
-539 Pro Ultimate V6.27.88 — draw conflict guard and paper rendering optimization
-
-Based on V6.27.87.
-- Prevent ordinary save from overwriting an existing date with different five numbers.
-- When cloud and local histories disagree, retain cloud draw and store a conflict backup locally under 539_conflict_backup_<uid>_<date>; alert in sync status.
-- Paper view loads latest 30 draws first for speed; button expands to 120. No horizontal scrolling behavior intentionally added.
-- Analysis historical cutoff excludes the target draw date.
-- Version display and service-worker update URL updated.
-
-LIMITATIONS: Firebase cloud permissions, network, actual historical correctness and cross-device consistency have not been tested in the user's account. Local backup is not a substitute for exporting data. Do not clear browser data before exporting.
+539 Pro Ultimate V6.27.90
+新增總覽 GPT 原生當日三組封存顯示；只讀取當日既有封存，不重新計算、不覆蓋。
+注意：未完成真實手機、電腦與 Firebase 登入整合測試；需要使用者實際環境與授權。
