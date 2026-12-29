@@ -1,5 +1,5 @@
-539 Pro Ultimate V6.27.95 — 研究庫儲存容量修正版
+539 Pro Ultimate V6.27.96 — 總覽兩區手動更新
 
-修正：長期研究庫不再將全部期數寫入 localStorage，避免 QuotaExceededError。完整資料使用 Firebase researchHistoryChunks；保留既有舊快取與正式 history，不自動刪除。新研究庫使用固定分段文件名稱，避免每次重建都新增一批重複文件。
+總覽新增「更新雙模型存檔」與「更新 GPT 今日封存」按鈕，直接讀取 Firebase 已封存紀錄，不重新運算、不覆蓋舊資料。更新狀態會顯示成功或錯誤。保留 V6.27.95 研究庫容量修正。
 
-注意：需要 Firebase 已授權且網路可用；尚未執行實際 Firebase/手機/電腦跨裝置整合測試。
+未使用真實 Firebase 帳號進行手機／電腦跨裝置整合測試。
